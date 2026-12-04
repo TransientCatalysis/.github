@@ -119,6 +119,64 @@ one open issue labelled `repin`, with a one-click link to open the PR and the li
 of notebooks to re-execute. It does not open the PR itself: letting workflow
 tokens create PRs would also let them approve them.
 
+### Releases, tags and DOIs
+
+Since 2026-12-04 the standards, the two libraries and the ten tools are public,
+and each release is a tag `v<version>` on `main` with a GitHub release beside it.
+Installing any of them needs no account and no token.
+
+**Which ref to pin depends on what the campaign is for.**
+
+- **A working campaign** follows `main`. CI installs siblings from `main` (or a
+  same-named branch, above), and the `repin` bot opens the issue when a pinned
+  identity moves. Nothing to do by hand except open the PR and re-execute the
+  listed notebooks.
+- **A campaign someone else must reproduce** (a worked example, anything behind
+  a paper) pins every line of `toolchain.txt` to a tag, as
+  [`tcat-campaign-synth-coox`](https://github.com/TransientCatalysis/tcat-campaign-synth-coox/blob/main/toolchain.txt)
+  does. A tag never moves, so the install a reader runs next year is the one the
+  notebooks ran. Moving to a newer release is an edit to `toolchain.txt`, then
+  `tcat-campaign pin .`, then a re-execution.
+
+**DOIs.** The three standards and the two libraries are archived on Zenodo
+from each GitHub release, so each has a concept DOI (always resolves to the
+latest version) and a DOI per version. Cite the concept DOI for the software in
+general and the version DOI for the exact code a result used:
+
+| Repository | Concept DOI | First public release |
+|---|---|---|
+| `tcat-data-standard` | [10.5281/zenodo.24846762](https://doi.org/10.5281/zenodo.24846762) | v0.13.0, [10.5281/zenodo.24846763](https://doi.org/10.5281/zenodo.24846763) |
+| `tcat-tool-standard` | [10.5281/zenodo.24846760](https://doi.org/10.5281/zenodo.24846760) | v0.7.0, [10.5281/zenodo.24846761](https://doi.org/10.5281/zenodo.24846761) |
+| `tcat-campaign-standard` | [10.5281/zenodo.24846770](https://doi.org/10.5281/zenodo.24846770) | v0.5.0, [10.5281/zenodo.24846771](https://doi.org/10.5281/zenodo.24846771) |
+| `tcat-kinetics` | [10.5281/zenodo.24846766](https://doi.org/10.5281/zenodo.24846766) | v0.2.0, [10.5281/zenodo.24846767](https://doi.org/10.5281/zenodo.24846767) |
+| `tcat-spectra` | [10.5281/zenodo.24846768](https://doi.org/10.5281/zenodo.24846768) | v0.2.0, [10.5281/zenodo.24846769](https://doi.org/10.5281/zenodo.24846769) |
+
+The tools are cited by release tag. A campaign gets its own DOI when the work
+it supports is published, not before.
+
+**Moving a clone made before 2026-12-04.** Once per machine:
+
+```bash
+# tcat-kinetics was re-created with a cleaned history (one test fixture removed
+# from every commit). An old clone cannot pull it: move it aside and clone again.
+mv tcat-kinetics tcat-kinetics.old && git clone https://github.com/TransientCatalysis/tcat-kinetics.git
+# Every other repository: the release branches were merged and deleted.
+git fetch --prune && git switch main && git pull
+# Other editable installs keep working; reinstall tcat-kinetics from its new clone.
+pip install -e ./tcat-kinetics
+```
+
+Copy any uncommitted work out of `tcat-kinetics.old` by hand (as a patch, not a
+merge: its history no longer shares commits with `main`).
+
+**Derived artifact ids changed once, in `tcat-data-standard` 0.13.0.** A
+derived id used to hash its parents' ids *including their mint date*, so the
+same computation re-run on another day got a different id. The date no longer
+enters the digest. Ids of raw records are unchanged; every derived id minted
+before 0.13.0 differs from the one the same computation mints now. Old stores
+stay valid and readable; a re-run simply mints the new ids (a cache miss, once).
+The `repin` issue for each campaign covers the re-execution.
+
 ## 4. Branch protection, and the rights you do not have
 
 Both setup guides used to say "make it a required status check" and neither said
